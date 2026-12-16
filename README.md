@@ -2,7 +2,7 @@
 
 Personal research notes on how federal and Ontario tax revenue is spent, written for a Toronto resident. Published as a static site from `docs/` (planned address: https://taxes.snappeas.ca).
 
-Status: all 12 planned pages written (tax bill, big picture, trends, federal spending, federal transfers to Ontario, Ontario spending, deep dives on health care, education, debt interest, and roads and transit, planned versus actual, and oversight). See HANDOFF.md for open questions.
+Status: all 14 pages written (tax bill, big picture, trends, federal spending, federal transfers to Ontario, Ontario spending, deep dives on health care, education, debt interest, roads and transit, police, fire and ambulance, and mental health crisis response, planned versus actual, and oversight). See HANDOFF.md for open questions.
 
 ## How it works
 

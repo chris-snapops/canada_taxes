@@ -184,7 +184,7 @@ def growth(a, b):
 
 def fmt(v, unit):
   if v is None:
-    return '&ndash;'
+    return '<abbr class="nil" title="No figure for this year">n/a</abbr>'
   if unit == 'M':
     s = '{:,.0f}'.format(v)
   elif unit == 'B':
@@ -371,6 +371,22 @@ if len(sys.argv) > 2:
       when += ', last updated %s' % mod
     items.append('  <li><a href="../sources/%s">%s</a>, %s, %s.</li>' % (f, title, meta('publisher'), when))
   body = body.replace('{SOURCES}', '\n'.join(items))
+  # Adjacent tags with the same number (different sections of one source)
+  # become [2a][2b] so they do not look like a repeat.
+  one = re.compile(r'(<a class="ref" href="[^"]*">\[)(\d+)(\]</a>)')
+  def relabel(run):
+    parts = one.findall(run.group(0))
+    nums = [p[1] for p in parts]
+    seen, out = {}, []
+    for pre, n, post in parts:
+      if nums.count(n) > 1:
+        seen[n] = seen.get(n, 0) + 1
+        n += 'abcdefghij'[seen[n] - 1]
+      out.append(pre + n + post)
+    return ''.join(out)
+  body = re.sub(r'(?:<a class="ref" href="[^"]*">\[\d+\]</a>){2,}', relabel, body)
+  # House style: year ranges use a hyphen (2025-26), as on the other pages.
+  body = re.sub(r'\b((?:19|20)\d{2})(?:&ndash;|\u2013)((?:19|20)?\d{2})\b', r'\1-\2', body)
   assert '\u2014' not in body  # house style: no em dashes
   open(OUT, 'w', encoding='utf-8').write(body)
   print('wrote', OUT, len(REFS), 'sources')

@@ -43,9 +43,12 @@ h1 .anchor, h2 .anchor, h3 .anchor, h4 .anchor, h5 .anchor, h6 .anchor {
   opacity: 0;
 }
 h1:hover .anchor, h2:hover .anchor, h3:hover .anchor,
-h4:hover .anchor, h5:hover .anchor, h6:hover .anchor { opacity: 1; }
+h4:hover .anchor, h5:hover .anchor, h6:hover .anchor,
+.anchor:focus-visible { opacity: 1; }
 
-:target { background: var(--bg-soft); outline: 2px solid var(--line); }
+/* Leave a little room above a section reached by a link, and highlight it. */
+[id] { scroll-margin-top: 1rem; }
+:target, .cited { background: var(--bg-soft); outline: 2px solid var(--line); outline-offset: 4px; border-radius: 2px; }
 
 nav.site {
   font-size: 0.9rem;
@@ -55,10 +58,34 @@ nav.site {
 }
 nav.site a { margin-right: 1rem; }
 
-table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.95rem; }
-th, td { border: 1px solid var(--line); padding: 0.35em 0.6em; text-align: left; vertical-align: top; }
+/* refs.js wraps every table in .table-wrap. A table too wide for the column
+   gets .scrolls and scrolls in its own box; one that fits stays in the page. */
+.table-wrap { margin: 1em 0; }
+.table-wrap.scrolls { overflow: auto; max-height: 80vh; }
+.table-wrap > table { margin: 0; }
+
+/* Sticky table headers, like sticky scroll in a code editor: the header row
+   stays at the top, and the current group row (e.g. "Ontario") just below it.
+   Cells keep their own borders (see table above), so the lines move with them. */
+thead { position: sticky; top: 0; z-index: 3; }
+tr.group th { position: sticky; top: var(--head-h, 0); z-index: 2; }
+/* Separate (not collapsed) borders: each cell owns its right and bottom border,
+   so a stuck header cell keeps its whole border and nothing shows through. */
+table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 1em 0; font-size: 0.95rem;
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+caption { text-align: left; font-size: 0.9rem; font-weight: 600; padding-bottom: 0.35em; }
+th, td { border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.35em 0.6em; text-align: left; vertical-align: top; }
 th { background: var(--bg-soft); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* Keep year labels such as 2016-17 and figures on one line. */
+tbody th, td.num { white-space: nowrap; }
+.nil { color: var(--muted); }
+
+/* Text copies of PDFs keep their line breaks but wrap to the column. */
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
+
+dt { font-weight: 600; margin-top: 0.6em; }
+dd { margin-left: 1.25em; }
 
 blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid var(--line); color: var(--muted); }
 
@@ -72,12 +99,22 @@ a.ref {
   text-decoration: none;
   white-space: nowrap;
 }
+a.ref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
+
+/* Previous / next links at the end of each summary page (scripts/build_index.py). */
+nav.page-nav {
+  display: flex; justify-content: space-between; gap: 1rem;
+  margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.95rem;
+}
+nav.page-nav a { display: block; max-width: 48%; text-decoration: none; }
+nav.page-nav a small { display: block; color: var(--muted); }
+nav.page-nav .next { margin-left: auto; text-align: right; }
 
 .ref-preview {
   position: absolute;
   z-index: 1000;
-  width: min(32rem, 90vw);
-  height: 20rem;
+  width: min(48rem, calc(100vw - 16px));
+  height: min(26rem, 70vh);
   border: 1px solid var(--line);
   background: var(--bg);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
@@ -95,7 +132,7 @@ footer.source-meta {
   color: var(--muted);
 }
 footer.source-meta dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2em 1em; }
-footer.source-meta dt { font-weight: 600; }
+footer.source-meta dt { font-weight: 600; margin-top: 0; }
 footer.source-meta dd { margin: 0; word-break: break-word; }
 
 .banner {
@@ -104,3 +141,98 @@ footer.source-meta dd { margin: 0; word-break: break-word; }
   border: 1px dashed var(--line);
   padding: 0.5em 0.75em;
 }
+
+/* Topics sidebar (generated into each page by scripts/build_index.py).
+   Same pattern as the ProfitPad CRM sidebar: a dark rail on the left that
+   collapses to icons, an accent bar on the current page, and a drawer on phones.
+   Source copies have no sidebar; they keep nav.site, since they show in hover previews. */
+:root {
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #f1f5f9;
+  --sidebar-active: #26344d;
+  --sidebar-accent: #f87171;
+  --sidebar-width: 15.5rem;
+  --sidebar-collapsed: 4rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --sidebar-bg: #0a0f1a; --sidebar-text: #e2e8f0; --sidebar-active: #1e2a40; }
+}
+
+.sidebar {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 50;
+  width: var(--sidebar-width);
+  display: flex; flex-direction: column;
+  padding: 12px 10px;
+  background: var(--sidebar-bg); color: var(--sidebar-text);
+  font: 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  transition: width 0.15s ease, transform 0.2s ease;
+}
+.sidebar-top { display: flex; align-items: center; gap: 4px; min-height: 36px; margin-bottom: 4px; }
+.sidebar-title {
+  flex: 1; min-width: 0; padding: 6px 12px;
+  color: var(--sidebar-text); font-weight: 650; font-size: 15px; text-decoration: none;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sidebar-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 4px 0; scrollbar-width: none; }
+.sidebar-items > * { flex-shrink: 0; }
+.sidebar-bottom { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
+
+.nav-item {
+  position: relative;
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 8px 12px; border: 0; border-radius: 4px; background: none;
+  color: var(--sidebar-text); font: inherit; font-weight: 500; text-align: left;
+  text-decoration: none; white-space: nowrap; overflow: hidden; cursor: pointer;
+}
+.nav-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nav-icon { flex-shrink: 0; }
+@media (hover: hover) { .nav-item:hover { background: color-mix(in srgb, var(--sidebar-active) 70%, transparent); } }
+.nav-item.active { background: var(--sidebar-active); }
+.nav-item.active::before {
+  content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px;
+  border-radius: 0 2px 2px 0; background: var(--sidebar-accent);
+}
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-text); outline-offset: -2px; }
+.nav-section-head {
+  padding: 14px 12px 6px; font-size: 13px;
+  color: color-mix(in srgb, var(--sidebar-text) 60%, transparent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nav-divider { height: 1px; margin: 10px 8px; background: color-mix(in srgb, var(--sidebar-text) 25%, transparent); }
+
+.sidebar-open, .sidebar-close { display: none; }
+
+/* Wide screens: the page sits beside the sidebar. */
+@media (min-width: 900px) {
+  body:has(> .sidebar) { margin-left: max(calc(var(--sidebar-width) + 1.5rem), calc((100vw - 46rem) / 2)); margin-right: auto; }
+  html.sidebar-collapsed body:has(> .sidebar) { margin-left: max(calc(var(--sidebar-collapsed) + 1.5rem), calc((100vw - 46rem) / 2)); }
+
+  /* collapsed: icons only, labels as tooltips (the title attribute) */
+  html.sidebar-collapsed .sidebar { width: var(--sidebar-collapsed); }
+  html.sidebar-collapsed .sidebar .nav-item { justify-content: center; padding: 10px 0; }
+  html.sidebar-collapsed .sidebar .nav-item > span,
+  html.sidebar-collapsed .sidebar-title { display: none; }
+  html.sidebar-collapsed .nav-section-head { height: 1px; padding: 0; margin: 10px 8px; background: color-mix(in srgb, var(--sidebar-text) 25%, transparent); }
+  html.sidebar-collapsed .nav-section-head > span { display: none; }
+  html.sidebar-collapsed .sidebar-collapse .nav-icon { transform: scaleX(-1); }
+}
+
+/* Phones and narrow windows: the sidebar is a drawer behind a "Topics" button. */
+@media (max-width: 899px) {
+  .sidebar { width: min(18rem, 85vw); transform: translateX(-105%); box-shadow: 0 0 40px rgba(0, 0, 0, 0.3); }
+  html.sidebar-open .sidebar { transform: none; }
+  .sidebar-collapse { display: none; }
+  .sidebar-close {
+    display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0;
+    border: 0; border-radius: 4px; background: none; color: var(--sidebar-text); cursor: pointer;
+  }
+  .sidebar-open {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-bottom: 0.75rem; padding: 6px 12px 6px 10px;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--bg-soft);
+    color: var(--text); font-family: inherit; font-size: 0.9rem; font-weight: 500; line-height: 1.2; cursor: pointer;
+  }
+  .sidebar-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(15, 18, 22, 0.45); }
+  .sidebar-backdrop[hidden] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }

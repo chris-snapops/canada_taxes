@@ -1,7 +1,12 @@
 // Shared behaviour for summary pages and source copies.
 // 1. Adds a "#" anchor link to every heading that has an id.
-// 2. For reference tags (<a class="ref">), shows a hover preview of the local
-//    source copy (scrolled to the cited section). Clicking opens it in a new tab.
+// 2. Runs the topics sidebar: collapse to icons on wide screens (remembered),
+//    and the drawer on narrow screens.
+// 3. Tables: wide ones scroll inside their own box; header rows stay in view.
+// 4. For reference tags (<a class="ref">), shows a preview of the local source
+//    copy, scrolled to the cited section, on mouse hover or keyboard focus
+//    (Escape closes it). It opens above the tag when there is no room below.
+//    Clicking opens the source in a new tab. Touch screens skip the preview.
 (function () {
   'use strict';
 
@@ -18,58 +23,274 @@
     });
   }
 
+  function setupSidebar() {
+    var root = document.documentElement;
+    var sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+    var openBtn = document.querySelector('.sidebar-open');
+    var closeBtn = sidebar.querySelector('.sidebar-close');
+    var collapseBtn = sidebar.querySelector('.sidebar-collapse');
+    var backdrop = document.querySelector('.sidebar-backdrop');
+
+    function setCollapseLabel() {
+      var collapsed = root.classList.contains('sidebar-collapsed');
+      var label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+      collapseBtn.title = label;
+      collapseBtn.setAttribute('aria-label', label);
+      collapseBtn.querySelector('span').textContent = collapsed ? 'Expand' : 'Collapse';
+    }
+    if (collapseBtn) {
+      setCollapseLabel();
+      collapseBtn.addEventListener('click', function () {
+        var collapsed = root.classList.toggle('sidebar-collapsed');
+        try { localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0'); } catch (e) { /* convenience only */ }
+        setCollapseLabel();
+      });
+    }
+
+    function setOpen(open) {
+      root.classList.toggle('sidebar-open', open);
+      if (backdrop) backdrop.hidden = !open;
+      if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open && closeBtn) closeBtn.focus();
+      else if (!open && openBtn && sidebar.contains(document.activeElement)) openBtn.focus();
+    }
+    if (openBtn) openBtn.addEventListener('click', function () { setOpen(true); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
+    if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root.classList.contains('sidebar-open')) setOpen(false);
+    });
+
+    // Keep the current page in view in a long list.
+    var list = sidebar.querySelector('.sidebar-items');
+    var active = sidebar.querySelector('.nav-item.active');
+    if (list && active && active.offsetTop + active.offsetHeight > list.clientHeight) {
+      list.scrollTop = active.offsetTop - list.clientHeight / 2;
+    }
+  }
+
+  // Tables: wrap each one so a wide table scrolls inside its own box instead of
+  // widening the page, and keep its header row (and the current group row, such
+  // as "Ontario") stuck to the top of the screen while scrolling through it.
+  // A table that fits stays in the page's own scroll, so its header sticks to
+  // the window. One that is too wide scrolls in a box of at most 80% of the
+  // screen height, and its header sticks to the top of that box.
+  function setupTables() {
+    var wraps = [];
+    document.querySelectorAll('table').forEach(function (t) {
+      var w = t.parentNode;
+      if (!(w.classList && w.classList.contains('table-wrap'))) {
+        w = document.createElement('div');
+        w.className = 'table-wrap';
+        t.parentNode.insertBefore(w, t);
+        w.appendChild(t);
+      }
+      // A body row that is a single heading cell across the table is a group row.
+      t.querySelectorAll('tbody > tr').forEach(function (tr) {
+        if (tr.children.length === 1 && tr.children[0].tagName === 'TH' && tr.children[0].colSpan > 1) {
+          tr.classList.add('group');
+        }
+      });
+      wraps.push(w);
+    });
+    // Let a table that wants more room than the text column grow into the free
+    // space beside it: centred on the column where possible, never under the
+    // sidebar or past the window edge, and no wider than its content needs
+    // (or 70rem). Small tables keep the column width.
+    function widen(w) {
+      var t = w.firstElementChild;
+      w.style.width = '';
+      w.style.marginLeft = '';
+      var col = w.getBoundingClientRect();
+      if (!col.width) return;
+      var vw = document.documentElement.clientWidth;
+      var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      var L = rem, R = vw - rem;
+      var sb = document.getElementById('sidebar');
+      if (sb) {
+        var sr = sb.getBoundingClientRect();
+        if (sr.right > 0 && sr.left < vw / 2) L = Math.max(L, sr.right + 1.5 * rem);
+      }
+      // The width the table would like: its content laid out with room to spare.
+      w.style.width = '9999px';
+      t.style.width = 'auto';
+      var want = t.getBoundingClientRect().width;
+      t.style.width = '';
+      w.style.width = '';
+      var width = Math.min(want, R - L, 70 * rem);
+      if (width <= col.width + 1) return;
+      var left = col.left + (col.width - width) / 2;
+      left = Math.max(L, Math.min(left, R - width));
+      w.style.width = width + 'px';
+      w.style.marginLeft = (left - col.left) + 'px';
+    }
+
+    function fit() {
+      wraps.forEach(widen);
+      wraps.forEach(function (w) {
+        var t = w.firstElementChild;
+        w.classList.toggle('scrolls', t.scrollWidth > w.clientWidth + 1);
+        var head = t.tHead;
+        // Exact (fractional) height, less 1px so the group row tucks under the
+        // header instead of leaving a hairline gap at some zoom levels.
+        var h = head ? head.getBoundingClientRect().height : 0;
+        t.style.setProperty('--head-h', Math.max(0, h - 1) + 'px');
+      });
+    }
+    // Browsers keep a stuck table row in place until the table ends, so the next
+    // group row would slide over it. Instead, as the next one arrives, move the
+    // stuck one up by the same amount, and hide it once it is fully pushed out.
+    function push() {
+      wraps.forEach(function (w) {
+        var cells = w.querySelectorAll('tr.group > th');
+        for (var i = 0; i < cells.length; i++) {
+          var g = cells[i];
+          var dy = 0;
+          if (i + 1 < cells.length) {
+            var n = cells[i + 1];
+            var r = g.getBoundingClientRect();
+            var top = r.top - (g._dy || 0);
+            var nextTop = n.getBoundingClientRect().top - (n._dy || 0);
+            dy = Math.min(0, nextTop - (top + r.height));
+          }
+          if (dy !== (g._dy || 0)) {
+            g._dy = dy;
+            g.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+          }
+          var r2 = g.getBoundingClientRect();
+          g.style.visibility = (dy && -dy >= r2.height - 1) ? 'hidden' : '';
+        }
+      });
+    }
+    var queued = false;
+    function schedule() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; push(); });
+    }
+
+    fit();
+    push();
+    window.addEventListener('resize', function () { fit(); schedule(); });
+    // Collapsing or expanding the sidebar changes the room beside the column.
+    var sidebar = document.getElementById('sidebar');
+    if (sidebar) sidebar.addEventListener('transitionend', function (e) {
+      if (e.target === sidebar) { fit(); schedule(); }
+    });
+    window.addEventListener('scroll', schedule, { passive: true });
+    wraps.forEach(function (w) { w.addEventListener('scroll', schedule, { passive: true }); });
+    // Web fonts or zoom can change the header height after the first pass.
+    window.addEventListener('load', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  }
+
   function setupRefPreviews() {
     var refs = document.querySelectorAll('a.ref');
     if (!refs.length) return;
+    // Touch screens have no hover: a tap simply opens the source.
+    var canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
 
     var preview = null;
+    var owner = null;
     var showTimer = null;
     var hideTimer = null;
 
-    function hide() {
+    function remove() {
+      if (preview) { preview.remove(); preview = null; }
+      if (owner) { owner.removeAttribute('aria-describedby'); owner = null; }
+    }
+
+    function hide(now) {
       clearTimeout(showTimer);
-      hideTimer = setTimeout(function () {
-        if (preview) { preview.remove(); preview = null; }
-      }, 200);
+      clearTimeout(hideTimer);
+      if (now === true) remove();
+      else hideTimer = setTimeout(remove, 200);
+    }
+
+    // Scroll only the preview frame to the cited section. Loading the frame
+    // with a #fragment would make the browser scroll the main page as well.
+    function scrollFrame(frame, hash) {
+      if (!hash) return;
+      try {
+        var doc = frame.contentDocument;
+        var id = decodeURIComponent(hash.slice(1));
+        var el = doc.getElementById(id);
+        if (!el) return;
+        frame.contentWindow.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + frame.contentWindow.scrollY - 8));
+        el.classList.add('cited');
+      } catch (e) { /* cross-origin or file:// in some browsers: show the top */ }
+    }
+
+    function place(link) {
+      var r = link.getBoundingClientRect();
+      var vw = document.documentElement.clientWidth;
+      var vh = window.innerHeight;
+      var h = preview.offsetHeight;
+      var w = preview.offsetWidth;
+      var below = vh - r.bottom;
+      var top = (below < h + 12 && r.top > below) ? r.top - h - 6 : r.bottom + 6;
+      top = Math.max(8, Math.min(top, vh - h - 8));
+      var left = Math.max(8, Math.min(r.left, vw - w - 8));
+      preview.style.top = (window.scrollY + top) + 'px';
+      preview.style.left = (window.scrollX + left) + 'px';
     }
 
     function show(link) {
       clearTimeout(hideTimer);
-      if (preview) preview.remove();
+      remove();
       preview = document.createElement('div');
       preview.className = 'ref-preview';
+      preview.id = 'ref-preview';
+      preview.setAttribute('role', 'tooltip');
       var frame = document.createElement('iframe');
-      frame.src = link.href;
+      var url = link.href.split('#');
       frame.title = 'Source preview';
-      frame.loading = 'lazy';
+      frame.tabIndex = -1;
+      frame.addEventListener('load', function () { scrollFrame(frame, url[1] ? '#' + url[1] : ''); });
+      frame.src = url[0];
       preview.appendChild(frame);
       document.body.appendChild(preview);
-
-      var r = link.getBoundingClientRect();
-      var top = window.scrollY + r.bottom + 6;
-      var left = window.scrollX + r.left;
-      var maxLeft = window.scrollX + document.documentElement.clientWidth - preview.offsetWidth - 8;
-      preview.style.top = top + 'px';
-      preview.style.left = Math.max(8, Math.min(left, maxLeft)) + 'px';
+      owner = link;
+      link.setAttribute('aria-describedby', 'ref-preview');
+      place(link);
 
       preview.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
       preview.addEventListener('mouseleave', hide);
     }
 
+    function soon(link) {
+      clearTimeout(hideTimer);
+      clearTimeout(showTimer);
+      showTimer = setTimeout(function () { show(link); }, 250);
+    }
+
     refs.forEach(function (link) {
       link.target = '_blank';
       link.rel = 'noopener';
-      if (!link.title) link.title = 'Open source in a new tab';
-      link.addEventListener('mouseenter', function () {
-        clearTimeout(hideTimer);
-        showTimer = setTimeout(function () { show(link); }, 250);
-      });
-      link.addEventListener('mouseleave', hide);
+      // No title attribute: the browser's own tooltip would cover the preview.
+      link.removeAttribute('title');
+      if (!link.hasAttribute('aria-label')) {
+        link.setAttribute('aria-label', 'Source ' + link.textContent.replace(/[\[\]]/g, '') + ' (opens in a new tab)');
+      }
+      if (canHover) {
+        link.addEventListener('mouseenter', function () { soon(link); });
+        link.addEventListener('mouseleave', hide);
+      }
+      link.addEventListener('focus', function () { if (link.matches(':focus-visible')) soon(link); });
+      link.addEventListener('blur', function () { hide(); });
     });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && preview) hide(true);
+    });
+    window.addEventListener('resize', function () { hide(true); });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     addHeadingAnchors();
+    setupSidebar();
+    setupTables();
     setupRefPreviews();
   });
 })();
