@@ -1,0 +1,41 @@
+# Where Canadian and Ontario tax money goes
+
+Personal research notes on how federal and Ontario tax revenue is spent, written for a Toronto resident. Published as a static site from `docs/` (planned address: https://taxes.snappeas.ca).
+
+Status: setup complete and research plan agreed (see HANDOFF.md). No summary pages yet.
+
+## How it works
+
+- `docs/pages/`: plain-language summary pages. Every claim has a reference tag; hover it to preview the source, click to open it in a new tab.
+- `docs/sources/`: simplified local copies of each source, with the original URL, author, publish and update dates, and collection date in the footer.
+- `docs/index.html`: table of contents. `docs/sources/index.html`: list of all sources.
+- `RESEARCH.md`: the research method, written so it can be reused for other topics.
+- `HANDOFF.md`: current status and next steps.
+
+## Common commands
+
+Convert a downloaded page or PDF into a source copy:
+
+```
+/usr/bin/python3 -I scripts/make_source.py --input raw/<slug>/page.html --url "<url>" --out docs/sources/<slug>.html
+```
+
+Regenerate the contents and source lists:
+
+```
+/usr/bin/python3 -I scripts/build_index.py
+```
+
+Preview locally:
+
+```
+/usr/bin/python3 -m http.server 8000 --directory docs
+```
+
+## Publishing
+
+GitHub Pages: Settings, Pages, deploy from branch `main`, folder `/docs`. `docs/CNAME` holds `taxes.snappeas.ca`; the DNS record should be a `CNAME` for `taxes` pointing at `chris-snapops.github.io`.
+
+## Licence
+
+Our own writing and code are released under the [Unlicense](LICENSE). Source copies in `docs/sources/` remain under their original publishers' terms, recorded in each file's footer.
