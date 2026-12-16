@@ -9,6 +9,7 @@
 //    Clicking opens the source in a new tab. Touch screens skip the preview.
 // 5. On the live site (taxes.snappeas.ca), drops ".html" from internal links,
 //    since GitHub Pages serves pages without it. Local copies keep ".html".
+// 6. Links to other sites always open in a new tab.
 (function () {
   'use strict';
 
@@ -24,6 +25,16 @@
       else if (/\.html$/.test(path)) path = path.slice(0, -'.html'.length);
       else return;
       a.href = path + url.search + url.hash;
+    });
+  }
+
+  function externalLinksInNewTab() {
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var url = new URL(a.href);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+      if (url.origin === location.origin) return;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
     });
   }
 
@@ -306,6 +317,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     cleanLinks();
+    externalLinksInNewTab();
     addHeadingAnchors();
     setupSidebar();
     setupTables();
