@@ -26,6 +26,7 @@ raw/               downloaded originals (HTML, PDF). Not committed. One folder p
 scripts/
   make_source.py   converts a downloaded page or PDF into a simple local source copy
   build_index.py   regenerates the contents list and the sources list
+  build_trends.py  (project-specific) generates the trends page from series plus price and population data
   browser_extract.js  snippet for pages that block command-line downloads
 templates/
   source.html      template used by make_source.py
@@ -126,6 +127,19 @@ for p in glob.glob('docs/pages/*.html'):
 - GitHub Pages: repo Settings, Pages, "Deploy from a branch", branch `main`, folder `/docs`.
 - Custom domain: put the hostname in `docs/CNAME` and create a DNS `CNAME` record for that hostname pointing at `<github-user>.github.io`.
 - The site is plain static HTML. No build step beyond `build_index.py`.
+
+## 8a. Running research in parallel
+
+Pages that do not depend on each other can be researched at the same time by subagents, about five per batch.
+
+- One agent per summary page. Each agent reads AGENTS.md, HANDOFF.md and this file first, and gets its page's question, file name, `page:section` and `page:order`.
+- Agents only create their own page and new source copies. They reuse existing copies, never edit shared files (HANDOFF.md, README.md, indexes, templates, scripts, other pages, existing sources), never run `build_index.py`, and never commit.
+- Agents name scratch files with their page slug, open their own browser tab and close it when done.
+- Writing an HTML file can open a preview tab automatically. Close stale tabs before and after each batch so agents do not hit the browser's tab limit.
+- Each agent ends with a short report: page path, key figures, new sources and publisher codes, unverified items, judgement calls.
+- The coordinator then runs the link check across all pages, removes duplicate source copies, fixes cross-page links, runs `build_index.py`, and updates HANDOFF.md and README.md.
+- Prefer generating calculation-heavy pages with a script kept in `scripts/` (not the scratchpad, which is temporary), so they can be rebuilt and checked.
+- Order batches so that pages other pages depend on (for example a base figure reused everywhere) are in an earlier batch, or have the dependent pages leave a clearly marked placeholder that the coordinator fills in.
 
 ## 9. Tool spec (to rebuild the scripts if needed)
 

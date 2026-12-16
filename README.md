@@ -2,7 +2,7 @@
 
 Personal research notes on how federal and Ontario tax revenue is spent, written for a Toronto resident. Published as a static site from `docs/` (planned address: https://taxes.snappeas.ca).
 
-Status: setup complete and research plan agreed (see HANDOFF.md). No summary pages yet.
+Status: all 12 planned pages written (tax bill, big picture, trends, federal spending, federal transfers to Ontario, Ontario spending, deep dives on health care, education, debt interest, and roads and transit, planned versus actual, and oversight). See HANDOFF.md for open questions.
 
 ## How it works
 
@@ -18,6 +18,12 @@ Convert a downloaded page or PDF into a source copy:
 
 ```
 /usr/bin/python3 -I scripts/make_source.py --input raw/<slug>/page.html --url "<url>" --out docs/sources/<slug>.html
+```
+
+Rebuild the trends page (after changing its data or template):
+
+```
+/usr/bin/python3 -I scripts/build_trends.py "$PWD" templates/trends.html
 ```
 
 Regenerate the contents and source lists:

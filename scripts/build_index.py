@@ -40,7 +40,10 @@ def build_contents():
     except ValueError:
       order = 100
     pages.append((m.get('page:section', 'Other'), order, m, os.path.basename(path)))
-  pages.sort(key=lambda p: (min(q[1] for q in pages if q[0] == p[0]), p[0], p[1], p[3]))
+  first = {}
+  for section, order, _, _ in pages:
+    first[section] = min(order, first.get(section, order))
+  pages.sort(key=lambda p: (first[p[0]], p[0], p[1], p[3]))
 
   if not pages:
     out = '<p><em>No summary pages yet. Research is being planned.</em></p>\n'
@@ -86,6 +89,8 @@ def build_sources():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>All sources</title>
 <link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.ico">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <script src="../assets/refs.js" defer></script>
 </head>
 <body>

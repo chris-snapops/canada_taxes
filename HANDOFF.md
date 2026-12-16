@@ -15,7 +15,7 @@ The work is not meant for publication or sharing, but the repo is public on GitH
 
 ## Repo
 
-- GitHub: https://github.com/chris-snapops/canada_taxes (git initialized locally with this remote; nothing committed or pushed yet)
+- GitHub: https://github.com/chris-snapops/canada_taxes, branch `main`. The GitHub repo uses SHA-256 object format, so any local clone or re-init must use `--object-format=sha256`.
 - Layout: see `RESEARCH.md` section 2.
 - `raw/` holds downloaded originals and is git-ignored.
 
@@ -24,13 +24,30 @@ The work is not meant for publication or sharing, but the repo is public on GitH
 - Done: folder structure, agent files, README, LICENSE, RESEARCH.md, site skeleton (`docs/`), styles and hover-reference script, templates, `make_source.py`, `build_index.py`, `browser_extract.js`.
 - Tested: `make_source.py` on a budget.canada.ca page (HTML mode) and on a generated PDF (PDF mode). `browser_extract.js` tested on a canada.ca page.
 - Research plan agreed with the user (see "Research plan" below).
-- Not yet: any real sources or summary pages.
+- First research batch done (2026-12-16), run as five parallel subagents: pages 0, 2, 3, 4 and 5d are written, 50 source copies captured, all reference tags resolve. "Your share" sections on pages 2, 3, 4 and 5d were filled in afterwards by the coordinator from page 0's totals.
+- Second research batch done (2026-12-16), again five parallel subagents: pages 1, 5a, 5b, 5c and 8. The coordinator linked the new pages from the big picture page and rebuilt the indexes. 10 pages and 95 source copies in total; every reference tag resolves.
+- Final batch done (2026-12-16), two parallel subagents: pages 6 (planned versus actual) and 7 (trends over time). The coordinator replaced every "left for the Trends page" note with a link to `trends.html`, and saved the trends calculation as `scripts/build_trends.py` with its template `templates/trends.html` (rebuilding reproduces the page exactly).
+- All 12 planned pages are written. 106 source copies; 1,042 reference tags, all resolving.
+- Committed and pushed: only the setup commit. All three research batches are uncommitted.
 
 ## Things learned while setting up
 
 - canada.ca blocks command-line downloads (curl and Python both hang or reset). Use the built-in browser plus `scripts/browser_extract.js`. budget.canada.ca and ontario.ca downloaded fine with curl.
 - A local receiver that the browser posts to does not work on canada.ca (the request is blocked), so the extraction string has to be saved to `raw/` by the agent.
 - PDF file timestamps are not publication dates; pass `--published`/`--modified` explicitly for PDFs.
+- Some canada.ca pages carry a placeholder `dcterms.issued` of 2000-01-01. Record "Not stated" instead (fixed on three CHT, CST and equalization copies).
+- Large browser extractions can be too big to return in one piece; agents worked around it by returning the string in chunks and reassembling it into `raw/`. Name any helper scripts uniquely, the scratchpad is shared between parallel agents.
+- Writing any HTML file opens a preview tab in the built-in browser automatically. In batch 2 these piled up and hit the browser's tab limit, so one agent could not reach canada.ca at all. Before a batch, and after it, close stale tabs (`tabs_context`, then `tabs_close`). Agents should close any tab they see opened for their own files.
+- The Auditor General of Canada site has moved to canada.ca, so it needs the browser capture path.
+- Ontario newsroom releases load by JavaScript; the newsroom's data feed (api.news.ontario.ca) returned the text instead.
+- Two "your share" federal health figures exist on purpose: big-picture counts your share of the Canada Health Transfer to all provinces ($1,286); health-care counts only federal health money reaching Ontario ($543). Both pages say so.
+- Statistics Canada table pages show a bot "Security Check", but the full-table CSV downloads work; CPI and population copies were made from those CSVs.
+- The trends page is generated: edit `templates/trends.html` or the series in `scripts/build_trends.py`, then run `/usr/bin/python3 -I scripts/build_trends.py "$PWD" templates/trends.html`. The script asserts that every CPI and population value appears in the source copies. Its nominal series are copied from the other pages' sources, so if a page's figures change, update the script too.
+- Planned versus actual uses the Budget column in each government's audited statements as "the plan" (both governments reclassify it to match actuals). Federal 2025-26's budget was tabled November 4, 2025, so that year's "plan" came seven months in.
+- Site icons (`docs/assets/favicon.ico`, `docs/assets/apple-touch-icon.png`) were copied on 2026-12-16 from canada.ca (`/etc/designs/canada/wet-boew/assets/`). Every page, template, and both generators link them.
+- Parallel agents work well when each owns one page and they reuse each other's source copies; the coordinator then rebuilds indexes and updates HANDOFF/README.
+- ontario.ca has no current tax rates page; 2026 Ontario rates, surtax and Health Premium schedule came from the CRA T4032-ON payroll guide.
+- Budget 2026 (federal) PDF says "All rights reserved"; its excerpts are stored as source copies. The user has not yet decided whether to keep them.
 
 ## Publisher codes (for source file names)
 
@@ -47,6 +64,15 @@ Add codes here as sources are collected. Format: `<jurisdiction>-<publisher>`.
 | `on-tbs` | Ontario Treasury Board Secretariat |
 | `on-fao` | Financial Accountability Office of Ontario |
 | `on-ago` | Auditor General of Ontario |
+| `ca-cra` | Canada Revenue Agency |
+| `ca-hicc` | Housing, Infrastructure and Communities Canada |
+| `on-mx` | Metrolinx |
+| `on-edu` | Ontario Ministry of Education |
+| `on-mcures` | Ontario Ministry of Colleges, Universities, Research Excellence and Security |
+| `ca-osfi` | Office of the Chief Actuary, Office of the Superintendent of Financial Institutions |
+| `ca-hc` | Health Canada |
+| `ca-esdc` | Employment and Social Development Canada |
+| `ca-oag` | Office of the Auditor General of Canada |
 
 ## Candidate sources (not yet verified or collected)
 
@@ -71,18 +97,18 @@ One summary page per item, done in this order. Each page follows `RESEARCH.md` s
 
 | # | Page | Question | Status |
 | --- | --- | --- | --- |
-| 0 | Your tax bill | Roughly how much federal and Ontario tax does a Toronto resident earning $100,000 pay, and by which tax? This is the base for every "your share" figure. | Not started |
-| 1 | The big picture | Total federal and Ontario spending in the latest year with actuals, split into major categories, and your share of each. | Not started |
-| 2 | Federal spending by category | Payments to individuals (seniors' benefits, EI, child benefits), transfers to provinces, department operations, defence, debt interest. 10-year trend. | Not started |
-| 3 | Federal money flowing to Ontario | Health and social transfers, equalization, other transfers; share of Ontario revenue that comes from Ottawa. 10-year trend. | Not started |
-| 4 | Ontario spending by sector | Health, education, postsecondary, children and social services, justice, debt interest, other. 10-year trend. | Not started |
-| 5a | Deep dive: health care | Federal and Ontario health spending, what it buys (hospitals, physicians, drugs, long-term care), trends. | Not started |
-| 5b | Deep dive: education | Ontario school and postsecondary funding, federal role, trends. | Not started |
-| 5c | Deep dive: debt interest | Interest cost at both levels, its share of spending, trend, and what drives it. | Not started |
-| 5d | Deep dive: roads and public transit | Ontario highways and transit spending (including Metrolinx and provincial funding for large Toronto transit and road projects), federal infrastructure and transit transfers. 10-year trend. | Not started |
-| 6 | Planned versus actual | What budgets planned compared with what public accounts show was spent, for a few recent years. | Not started |
-| 7 | Trends over time | The 10-year view across all categories, nominal, inflation-adjusted, and per person. | Not started |
-| 8 | Oversight | What the Parliamentary Budget Officer, the Financial Accountability Office of Ontario, and both Auditors General have flagged. | Not started |
+| 0 | Your tax bill | Roughly how much federal and Ontario tax does a Toronto resident earning $100,000 pay, and by which tax? This is the base for every "your share" figure. | Done (`docs/pages/`) |
+| 1 | The big picture | Total federal and Ontario spending in the latest year with actuals, split into major categories, and your share of each. | Done (`docs/pages/`) |
+| 2 | Federal spending by category | Payments to individuals (seniors' benefits, EI, child benefits), transfers to provinces, department operations, defence, debt interest. 10-year trend. | Done (`docs/pages/`) |
+| 3 | Federal money flowing to Ontario | Health and social transfers, equalization, other transfers; share of Ontario revenue that comes from Ottawa. 10-year trend. | Done (`docs/pages/`) |
+| 4 | Ontario spending by sector | Health, education, postsecondary, children and social services, justice, debt interest, other. 10-year trend. | Done (`docs/pages/`) |
+| 5a | Deep dive: health care | Federal and Ontario health spending, what it buys (hospitals, physicians, drugs, long-term care), trends. | Done (`docs/pages/`) |
+| 5b | Deep dive: education | Ontario school and postsecondary funding, federal role, trends. | Done (`docs/pages/`) |
+| 5c | Deep dive: debt interest | Interest cost at both levels, its share of spending, trend, and what drives it. | Done (`docs/pages/`) |
+| 5d | Deep dive: roads and public transit | Ontario highways and transit spending (including Metrolinx and provincial funding for large Toronto transit and road projects), federal infrastructure and transit transfers. 10-year trend. | Done (`docs/pages/`) |
+| 6 | Planned versus actual | What budgets planned compared with what public accounts show was spent, for a few recent years. | Done (`docs/pages/`) |
+| 7 | Trends over time | The 10-year view across all categories, nominal, inflation-adjusted, and per person. | Done (`docs/pages/`) |
+| 8 | Oversight | What the Parliamentary Budget Officer, the Financial Accountability Office of Ontario, and both Auditors General have flagged. | Done (`docs/pages/`) |
 
 ### Method notes for "per Toronto resident earning $100,000"
 
@@ -93,7 +119,22 @@ These are working assumptions to confirm on page 0 and state on every page that 
 - **Year matching:** use the same fiscal year for spending shares and the closest tax year for the tax bill, and state both.
 - **No credits beyond the basic ones** unless the user asks: assume a single filer with only the basic personal amounts and the standard employment-related credits. State this.
 
+## Open questions for the user (from the first batch)
+
+- Keep or drop the "All rights reserved" Budget 2026 excerpts (`ca-fin-budget-2026-*`).
+- Federal transfers 10-year table covers 2018-19 to 2027-28 (Finance Canada's window, last two years are allocations). Extending to 2016-17 needs archived pages.
+- Defence has no audited figure yet; would need the National Defence line from the Public Accounts of Canada.
+- HST is left out of the tax bill (no official estimate found), so "your share" figures understate total tax.
+- Scarborough Subway Extension and several other Toronto projects have no official current cost; marked unverified or omitted.
+- Batch 2 added more "All rights reserved" Budget 2026 excerpts (`ca-fin-budget-2026-annex-*`), and PBO and FAO PDFs carry copyright notices. Same keep-or-drop question.
+- Education: federal research funding and an Ontario-only federal student aid figure are not covered; no Auditor General of Ontario material on the education page.
+- Health: whether Ontario signed the renewed 2026-27 to 2032-33 Working Together agreement is unverified.
+- Trends uses the consumer price index, not a government-spending price index; fiscal year Y is deflated with calendar year Y. Fine as a simplification, or switch?
+- Planned versus actual: keep the audited statements' Budget column as "the plan", or use the Fall Economic Statement before the year where a budget was late (federal 2025-26)?
+- Budget 2025 foreword excerpt is also "All rights reserved".
+
 ## Next steps
 
-1. Confirm with the user whether to start page 0 (Your tax bill) or page 1 (The big picture) first.
-2. Then follow `RESEARCH.md` section 4 page by page, updating the table above.
+1. All planned pages are written. Get the user's decisions on the open questions above.
+2. Possible follow-ups: fill the education page's federal gaps (research funding, Ontario-only federal student aid, via the browser now that tab hygiene is fixed); an audited defence figure from the Public Accounts of Canada; an HST estimate if an official source exists; a read-through of every page in the browser.
+3. When new data is published (e.g. 2026-27 Public Accounts in fall 2027), update pages per `RESEARCH.md` section 4 and rerun `build_trends.py` and `build_index.py`.

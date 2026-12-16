@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your tax bill</title>
+<!-- page:order sets the position on the contents page; page:section groups it. -->
+<meta name="description" content="How much federal and Ontario income tax (plus the Ontario Health Premium) a single Toronto resident earning a $100,000 salary pays for the 2026 tax year, worked out bracket by bracket.">
+<meta name="page:order" content="0">
+<meta name="page:section" content="Start here">
+<meta name="page:updated" content="2026-12-16">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.ico">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/refs.js" defer></script>
+</head>
+<body>
+<nav class="site"><a href="../index.html">Contents</a><a href="../sources/index.html">All sources</a></nav>
+
+<h1 id="page-title">Your tax bill</h1>
+<p class="note">
+  <strong>In short:</strong> for the 2026 tax year, a single Toronto resident with a $100,000 salary and only the basic credits pays about
+  <strong>$13,301.60</strong> in federal income tax, <strong>$5,972.75</strong> in Ontario income tax (including the Ontario surtax) and a
+  <strong>$750</strong> Ontario Health Premium, for a total of <strong>$20,024.35</strong>, or about 20.0% of salary.
+  On top of that, they pay $4,646.45 in CPP contributions and $1,123.07 in EI premiums, which fund those two programs and are not counted as tax on this site.
+  These are the figures every "your share" calculation on this site starts from. See the <a href="#summary">summary table</a>.
+</p>
+
+<h2 id="scenario">The scenario and its assumptions</h2>
+<ul>
+  <li><strong>Who:</strong> a single person living in Toronto, Ontario, on December 31, 2026, with $100,000 of employment income (salary) and no other income.</li>
+  <li><strong>Tax year:</strong> 2026, the latest year with published rates. The CRA's 2026 rate page says these rates apply to the 2026 tax return, filed in 2027.<a class="ref" href="../sources/ca-cra-tax-rates-2026.html#current-year-tax-rates-and-income-brackets-2026">[1]</a></li>
+  <li><strong>Credits:</strong> only the basic personal amounts, the Canada employment amount, and the credits for CPP base contributions and EI premiums. No RRSP, union dues, donations, medical expenses, tuition, or other deductions or credits.</li>
+  <li><strong>CPP and EI:</strong> shown separately. They are deducted from pay, but they pay for the Canada Pension Plan and Employment Insurance, not for general government spending, so they are left out of the tax total.</li>
+  <li><strong>Not included:</strong> HST and other sales taxes (see <a href="#hst">below</a>), property tax, and the employer's share of CPP and EI.</li>
+  <li><strong>What it is:</strong> a worked estimate using published rates. It is not a tax return, and a real return with any extra deductions or credits would give a different number.</li>
+</ul>
+
+<h2 id="step-1-taxable-income">Step 1: taxable income</h2>
+<p>
+  CPP contributions come in three parts: a base contribution at 4.95%, a "first additional" contribution at 1% (together the 5.95% employee rate), and, since 2024, a "second additional" contribution (CPP2) at 4% on earnings between the first and second earnings ceilings.<a class="ref" href="../sources/ca-cra-cpp-deduction-about-2026.html#what-is-the-cpp-enhancement">[2]</a>
+  The two "additional" (enhanced) parts are a <em>deduction</em> from income on your return (line 22215).<a class="ref" href="../sources/ca-cra-line-22215-cpp-enhanced-2025.html#line-22215-deduction-for-cpp-or-qpp-enhanced-contributions-o">[3]</a>
+  The base part is a <em>credit</em> instead (step 2).
+</p>
+<p>For 2026 at a $100,000 salary, both CPP ceilings are exceeded, so the maximums apply:</p>
+<table>
+  <caption>CPP contributions, 2026, employee share, $100,000 salary</caption>
+  <thead><tr><th>Part</th><th>Rule</th><th class="num">Amount ($)</th></tr></thead>
+  <tbody>
+    <tr><td>Base</td><td>4.95% of maximum contributory earnings of $71,100 ($74,600 maximum pensionable earnings minus the $3,500 basic exemption)<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#cpp-contributions-for-2026">[4]</a></td><td class="num">3,519.45</td></tr>
+    <tr><td>First additional</td><td>1% of $71,100<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#cpp-contributions-for-2026">[4]</a></td><td class="num">711.00</td></tr>
+    <tr><td>CPP total (base plus first additional)</td><td>5.95% of $71,100, the 2026 maximum<a class="ref" href="../sources/ca-cra-cpp-rates-2026.html#cpp-contribution-rates-maximums-and-exemptions-2">[5]</a></td><td class="num">4,230.45</td></tr>
+    <tr><td>Second additional (CPP2)</td><td>4% of earnings between $74,600 and $85,000, which is $10,400<a class="ref" href="../sources/ca-cra-cpp2-rates-2026.html#cpp2-contribution-rates-and-maximums">[6]</a></td><td class="num">416.00</td></tr>
+    <tr><th>All CPP paid by the employee</th><td>4,230.45 + 416.00</td><th class="num">4,646.45</th></tr>
+  </tbody>
+</table>
+<p>
+  Taxable income = $100,000 &minus; ($711.00 first additional + $416.00 CPP2) = $100,000 &minus; $1,127.00 = <strong>$98,873.00</strong>.
+  (The CRA's line 22215 page shows the same structure for 2025, where the maximum deduction was the first additional amount plus the second additional amount.<a class="ref" href="../sources/ca-cra-line-22215-cpp-enhanced-2025.html#calculating-your-deduction">[3]</a>)
+</p>
+
+<h2 id="step-2-federal-tax">Step 2: federal income tax</h2>
+<h3 id="federal-brackets">Tax on income, bracket by bracket</h3>
+<p>The 2026 federal rates are 14% up to $58,523, 20.5% from $58,523 to $117,045, then 26%, 29% and 33% on higher income.<a class="ref" href="../sources/ca-cra-tax-rates-2026.html#federal-rate-for-2026">[1]</a> The Department of Finance confirms that the lowest rate fell to 14% for 2026 and later years.<a class="ref" href="../sources/ca-fin-nrtc-rate-report-2026.html#background">[7]</a></p>
+<table>
+  <caption>Federal tax on $98,873.00 of taxable income, 2026</caption>
+  <thead><tr><th>Bracket</th><th class="num">Income in bracket ($)</th><th class="num">Rate</th><th class="num">Tax ($)</th></tr></thead>
+  <tbody>
+    <tr><td>$0 to $58,523</td><td class="num">58,523.00</td><td class="num">14%</td><td class="num">8,193.22</td></tr>
+    <tr><td>$58,523.01 to $117,045</td><td class="num">40,350.00</td><td class="num">20.5%</td><td class="num">8,271.75</td></tr>
+    <tr><td>Higher brackets</td><td class="num">0.00</td><td class="num">26% and up</td><td class="num">0.00</td></tr>
+    <tr><th>Tax on income</th><td class="num"></td><td class="num"></td><th class="num">16,464.97</th></tr>
+  </tbody>
+</table>
+
+<h3 id="federal-credits">Federal non-refundable credits</h3>
+<p>Each credit amount is multiplied by the lowest federal rate, 14% in 2026.<a class="ref" href="../sources/ca-fin-nrtc-rate-report-2026.html#2-non-refundable-tax-credits">[7]</a> The CRA's own worked example for an Ontario employee above the CPP ceiling uses exactly these four credits and the 14% rate.<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#example-pensionable-income-above-ympe">[4]</a></p>
+<table>
+  <caption>Federal credit amounts, 2026</caption>
+  <thead><tr><th>Credit</th><th class="num">Amount ($)</th></tr></thead>
+  <tbody>
+    <tr><td>Basic personal amount (the maximum, which applies when net income is at or below the start of the 29% bracket, $181,440)<a class="ref" href="../sources/ca-cra-indexation-2026.html#indexation-adjustment-for-personal-income-tax-and-benefit-am">[8]</a><a class="ref" href="../sources/ca-cra-t4032-on-2026.html#basic-personal-amounts">[4]</a></td><td class="num">16,452.00</td></tr>
+    <tr><td>CPP base contributions (line 30800)<a class="ref" href="../sources/ca-cra-line-30800-cpp-base-2025.html#line-30800-base-cpp-or-qpp-contributions-through-employment">[9]</a><a class="ref" href="../sources/ca-cra-t4032-on-2026.html#cpp-contributions-for-2026">[4]</a></td><td class="num">3,519.45</td></tr>
+    <tr><td>EI premiums (line 31200), the 2026 maximum<a class="ref" href="../sources/ca-cra-line-31200-ei-premiums-2025.html#how-much-you-can-claim">[10]</a><a class="ref" href="../sources/ca-cra-ei-rates-2026.html#federal-ei-premium-rates-and-maximums">[11]</a></td><td class="num">1,123.07</td></tr>
+    <tr><td>Canada employment amount (the lesser of $1,501 and employment income)<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#canada-employment-amount">[4]</a><a class="ref" href="../sources/ca-cra-indexation-2026.html#indexation-adjustment-for-personal-income-tax-and-benefit-am">[8]</a></td><td class="num">1,501.00</td></tr>
+    <tr><th>Total credit amounts</th><th class="num">22,595.52</th></tr>
+    <tr><th>Credit value (22,595.52 &times; 14%)</th><th class="num">3,163.37</th></tr>
+  </tbody>
+</table>
+<p>
+  The temporary federal Top-Up Tax Credit (2025 to 2030) only helps people whose credit amounts go past the first bracket threshold of $58,523.<a class="ref" href="../sources/ca-fin-nrtc-rate-report-2026.html#the-top-up-tax-credit">[7]</a>
+  Here the credit amounts total $22,595.52, so it does not apply.
+</p>
+<p><strong>Federal income tax = $16,464.97 &minus; $3,163.37 = $13,301.60.</strong></p>
+
+<h2 id="step-3-ontario-tax">Step 3: Ontario income tax and surtax</h2>
+<h3 id="ontario-brackets">Tax on income, bracket by bracket</h3>
+<p>The 2026 Ontario rates are 5.05% up to $53,891, 9.15% from $53,891 to $107,785, 11.16% to $150,000, 12.16% to $220,000 and 13.16% above that.<a class="ref" href="../sources/ca-cra-tax-rates-2026.html#provincial-or-territorial-rates-for-2026">[1]</a><a class="ref" href="../sources/ca-cra-t4032-on-2026.html#tax-rates-and-income-thresholds-2">[4]</a></p>
+<table>
+  <caption>Ontario tax on $98,873.00 of taxable income, 2026</caption>
+  <thead><tr><th>Bracket</th><th class="num">Income in bracket ($)</th><th class="num">Rate</th><th class="num">Tax ($)</th></tr></thead>
+  <tbody>
+    <tr><td>$0 to $53,891</td><td class="num">53,891.00</td><td class="num">5.05%</td><td class="num">2,721.50</td></tr>
+    <tr><td>$53,891.01 to $107,785</td><td class="num">44,982.00</td><td class="num">9.15%</td><td class="num">4,115.85</td></tr>
+    <tr><td>Higher brackets</td><td class="num">0.00</td><td class="num">11.16% and up</td><td class="num">0.00</td></tr>
+    <tr><th>Tax on income</th><td class="num"></td><td class="num"></td><th class="num">6,837.35</th></tr>
+  </tbody>
+</table>
+<p><small>The CRA payroll guide's shortcut (rate times income minus a constant) gives $6,836.88 for this line; the 47-cent gap comes from the guide's rounded constant. This page uses the bracket-by-bracket figure.<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#tax-rates-and-income-thresholds-2">[4]</a></small></p>
+
+<h3 id="ontario-credits">Ontario non-refundable credits</h3>
+<p>Ontario credits are multiplied by Ontario's lowest rate, 5.05%. In the CRA's worked example for an Ontario employee, the provincial credits are the Ontario basic personal amount, CPP base contributions and EI premiums.<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#example-pensionable-income-above-ympe">[4]</a> The CRA also notes that base CPP contributions and EI premiums have matching provincial credits on Form ON428.<a class="ref" href="../sources/ca-cra-line-30800-cpp-base-2025.html#residents-of-a-province-or-territory-other-than-quebec-on-de">[9]</a><a class="ref" href="../sources/ca-cra-line-31200-ei-premiums-2025.html#provincial-and-territorial-amounts-for-2025">[10]</a></p>
+<table>
+  <caption>Ontario credit amounts, 2026</caption>
+  <thead><tr><th>Credit</th><th class="num">Amount ($)</th></tr></thead>
+  <tbody>
+    <tr><td>Ontario basic personal amount<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#basic-personal-amounts-2">[4]</a></td><td class="num">12,989.00</td></tr>
+    <tr><td>CPP base contributions</td><td class="num">3,519.45</td></tr>
+    <tr><td>EI premiums</td><td class="num">1,123.07</td></tr>
+    <tr><th>Total credit amounts</th><th class="num">17,631.52</th></tr>
+    <tr><th>Credit value (17,631.52 &times; 5.05%)</th><th class="num">890.39</th></tr>
+  </tbody>
+</table>
+<p>Basic Ontario tax = $6,837.35 &minus; $890.39 = <strong>$5,946.96</strong>.</p>
+
+<h3 id="ontario-surtax">Ontario surtax</h3>
+<p>
+  Ontario adds a surtax of 20% of basic Ontario tax above $5,818, plus 36% of basic Ontario tax above $7,446 (2026 thresholds).<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#surtax">[4]</a>
+  Basic Ontario tax of $5,946.96 is above the first threshold and below the second, so:
+  surtax = 20% &times; ($5,946.96 &minus; $5,818) = 20% &times; $128.96 = <strong>$25.79</strong>.
+</p>
+
+<h3 id="ontario-tax-reduction">Ontario tax reduction</h3>
+<p>
+  The Ontario tax reduction is twice the personal amounts ($300 for a single person) minus Ontario tax, and it is nil when Ontario tax is more than twice the personal amounts.<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#tax-reduction">[4]</a>
+  Twice $300 is $600, well below Ontario tax here, so the reduction is <strong>$0</strong>.
+</p>
+<p><strong>Ontario income tax including surtax = $5,946.96 + $25.79 = $5,972.75.</strong></p>
+
+<h2 id="step-4-health-premium">Step 4: Ontario Health Premium</h2>
+<p>
+  The Ontario Health Premium is paid by Ontario residents through the income tax system and helps fund Ontario's health services.<a class="ref" href="../sources/on-fin-health-premium-2026.html#overview">[12]</a> It is based on taxable income.<a class="ref" href="../sources/on-fin-health-premium-2026.html#people-who-are-self-employed-or-pay-income-tax-instalments">[12]</a>
+  For 2026, when taxable income is over $72,000 and up to $200,000, the premium is the lesser of $750 and $600 plus 25% of taxable income over $72,000.<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#ontario-health-premium">[4]</a>
+  At $98,873.00: $600 + 25% &times; $26,873 = $7,318.25, which is more than $750, so the premium is <strong>$750</strong>.
+</p>
+
+<h2 id="summary">Summary</h2>
+<table>
+  <caption>Estimated 2026 tax bill, single Toronto resident, $100,000 salary</caption>
+  <thead><tr><th>Item</th><th class="num">Amount ($)</th><th class="num">Share of salary</th></tr></thead>
+  <tbody>
+    <tr><td>Federal income tax</td><td class="num">13,301.60</td><td class="num">13.30%</td></tr>
+    <tr><td>Ontario income tax (including $25.79 surtax)</td><td class="num">5,972.75</td><td class="num">5.97%</td></tr>
+    <tr><td>Ontario Health Premium</td><td class="num">750.00</td><td class="num">0.75%</td></tr>
+    <tr><th>Total income tax and premium</th><th class="num">20,024.35</th><th class="num">20.02%</th></tr>
+    <tr><td><em>of which to the Government of Canada</em></td><td class="num">13,301.60</td><td class="num"></td></tr>
+    <tr><td><em>of which to the Government of Ontario (income tax plus premium)</em></td><td class="num">6,722.75</td><td class="num"></td></tr>
+    <tr><td colspan="3"><strong>Shown separately, not counted as tax</strong></td></tr>
+    <tr><td>CPP contributions (base, first additional and CPP2)</td><td class="num">4,646.45</td><td class="num">4.65%</td></tr>
+    <tr><td>EI premiums</td><td class="num">1,123.07</td><td class="num">1.12%</td></tr>
+    <tr><th>Salary left after all of the above</th><th class="num">74,206.13</th><th class="num">74.21%</th></tr>
+  </tbody>
+</table>
+<p>
+  All figures are 2026 tax-year estimates in nominal dollars, built from the rates and amounts cited in steps 1 to 4.
+  Of the $20,024.35 total, about 66.4% goes to the federal government and 33.6% to Ontario.
+</p>
+
+<h3 id="average-and-marginal-rates">Average and marginal rates</h3>
+<ul>
+  <li><strong>Average rate:</strong> $20,024.35 &divide; $100,000 = <strong>20.02%</strong> of salary goes to federal and Ontario income tax plus the health premium (25.79% if CPP and EI are added).</li>
+  <li><strong>Marginal rate on the next dollar of salary: 31.48%.</strong> At this income the CPP, CPP2 and EI maximums are already reached, so an extra dollar of salary is an extra dollar of taxable income. It is taxed at 20.5% federally<a class="ref" href="../sources/ca-cra-tax-rates-2026.html#federal-rate-for-2026">[1]</a> and 9.15% in Ontario<a class="ref" href="../sources/ca-cra-tax-rates-2026.html#provincial-or-territorial-rates-for-2026">[1]</a>, and the 20% surtax applies to the Ontario part (9.15% &times; 1.20 = 10.98%)<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#surtax">[4]</a>. The health premium is already at its $750 level for this income band<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#ontario-health-premium">[4]</a>. 20.5% + 10.98% = 31.48%.</li>
+</ul>
+
+<h2 id="hst">Why HST is not included</h2>
+<p>
+  HST is paid on spending, not on income, so the amount depends on what a person buys and how much they save.
+  None of the government sources collected for this page gives an estimate of HST paid by a single Ontario resident at this income, so HST is left out rather than guessed.
+  This means the "your share" figures on other pages understate the total tax a Toronto resident pays. If a usable official estimate turns up later, it will be added here as a separate line.
+</p>
+
+<h2 id="notes-on-sources">Notes on the sources</h2>
+<ul>
+  <li>Most of the 2026 Ontario figures come from the CRA's payroll deductions guide for Ontario (T4032-ON). It is a guide for employers' withholding, but it states the 2026 Ontario rates, credits, surtax, tax reduction and health premium schedule directly.<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#ontario-tax-for-2026">[4]</a></li>
+  <li>The CRA's line 22215, 30800 and 31200 pages still show 2025 dollar amounts. They are used here only for how each item is treated on the return; the 2026 dollar amounts come from the 2026 sources.</li>
+  <li>The Department of Finance report lists "Base CPP or QPP contributions" with a 2026 maximum of $4,230,<a class="ref" href="../sources/ca-fin-nrtc-rate-report-2026.html#2-non-refundable-tax-credits">[7]</a> which is the full 5.95% maximum. The CRA's 2026 payroll guide splits that into $3,519.45 base and $711.00 first additional,<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#cpp-contributions-for-2026">[4]</a> and its worked example uses $3,519.45 as the credit amount.<a class="ref" href="../sources/ca-cra-t4032-on-2026.html#example-pensionable-income-above-ympe">[4]</a> This page follows the CRA.</li>
+</ul>
+
+<h2 id="sources">Sources used on this page</h2>
+<ol>
+  <li><a href="../sources/ca-cra-tax-rates-2026.html">Current year tax rates and income brackets (2026)</a>, Canada Revenue Agency, last updated 2026-06-25.</li>
+  <li><a href="../sources/ca-cra-cpp-deduction-about-2026.html">About the deduction of Canada Pension Plan (CPP) contributions</a>, Canada Revenue Agency, last updated 2026-12-08.</li>
+  <li><a href="../sources/ca-cra-line-22215-cpp-enhanced-2025.html">Line 22215, Deduction for CPP or QPP enhanced contributions on employment income</a>, Canada Revenue Agency, last updated 2026-01-20.</li>
+  <li><a href="../sources/ca-cra-t4032-on-2026.html">Payroll Deductions Tables (T4032-ON), Ontario, effective January 1, 2026</a>, Canada Revenue Agency, last updated 2026-12-04.</li>
+  <li><a href="../sources/ca-cra-cpp-rates-2026.html">CPP contribution rates, maximums and exemptions</a>, Canada Revenue Agency, last updated 2026-11-09.</li>
+  <li><a href="../sources/ca-cra-cpp2-rates-2026.html">Second additional CPP (CPP2) contribution rates and maximums</a>, Canada Revenue Agency, last updated 2026-11-09.</li>
+  <li><a href="../sources/ca-fin-nrtc-rate-report-2026.html">Report on the Impact of Reducing the Lowest Marginal Personal Income Tax Rate on Non-Refundable Tax Credits</a>, Department of Finance Canada, last updated 2026-07-29.</li>
+  <li><a href="../sources/ca-cra-indexation-2026.html">Indexation adjustment for personal income tax and benefit amounts</a>, Canada Revenue Agency, last updated 2026-12-14.</li>
+  <li><a href="../sources/ca-cra-line-30800-cpp-base-2025.html">Line 30800, Base CPP or QPP contributions through employment income</a>, Canada Revenue Agency, last updated 2026-01-20.</li>
+  <li><a href="../sources/ca-cra-line-31200-ei-premiums-2025.html">Line 31200, Employment insurance premiums through employment</a>, Canada Revenue Agency, last updated 2026-01-20.</li>
+  <li><a href="../sources/ca-cra-ei-rates-2026.html">EI premium rates and maximums</a>, Canada Revenue Agency, last updated 2025-09-16 (as stated on the page).</li>
+  <li><a href="../sources/on-fin-health-premium-2026.html">Health premium</a>, Ontario Ministry of Finance, last updated 2026-11-12.</li>
+</ol>
+
+<p><small>Page last updated 2026-12-16.</small></p>
+</body>
+</html>
