@@ -7,8 +7,25 @@
 //    copy, scrolled to the cited section, on mouse hover or keyboard focus
 //    (Escape closes it). It opens above the tag when there is no room below.
 //    Clicking opens the source in a new tab. Touch screens skip the preview.
+// 5. On the live site (taxes.snappeas.ca), drops ".html" from internal links,
+//    since GitHub Pages serves pages without it. Local copies keep ".html".
 (function () {
   'use strict';
+
+  var LIVE_HOST = 'taxes.snappeas.ca';
+
+  function cleanLinks() {
+    if (location.hostname !== LIVE_HOST) return;
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var url = new URL(a.href);
+      if (url.origin !== location.origin) return;
+      var path = url.pathname;
+      if (/\/index\.html$/.test(path)) path = path.slice(0, -'index.html'.length);
+      else if (/\.html$/.test(path)) path = path.slice(0, -'.html'.length);
+      else return;
+      a.href = path + url.search + url.hash;
+    });
+  }
 
   function addHeadingAnchors() {
     var headings = document.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]');
@@ -288,6 +305,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    cleanLinks();
     addHeadingAnchors();
     setupSidebar();
     setupTables();
