@@ -17,6 +17,7 @@ The work is not meant for publication or sharing, but the repo is public on GitH
 
 - GitHub: https://github.com/chris-snapops/canada_taxes, branch `main`. The GitHub repo uses SHA-256 object format, so any local clone or re-init must use `--object-format=sha256`.
 - Layout: see `RESEARCH.md` section 2.
+- Site styling (tables, sidebar, colors) and the list of files to copy into a new project: see `RESEARCH.md` section 6a. Keep it current when `style.css`, `refs.js` or the sidebar in `build_index.py` change.
 - `raw/` holds downloaded originals and is git-ignored.
 
 ## Status (2026-12-16)
@@ -30,6 +31,7 @@ The work is not meant for publication or sharing, but the repo is public on GitH
 - All 12 planned pages are written. 106 source copies; 1,042 reference tags, all resolving.
 - Research batches committed and pushed in `318bed2`.
 - Emergency services batch (2026-12-16), two parallel subagents: pages 5e (police, fire and ambulance) and 5f (mental health crisis response). 14 pages, 126 source copies, 1,221 reference tags, all resolving. Sidebar icons `siren` and `brain` (Lucide, from unpkg lucide-static) added to `ICONS` in `scripts/build_index.py`. Uncommitted, along with the sidebar and usability work.
+- Abortion and gender-affirming care section added to the health care page (2026-12-16, one subagent, at the user's request): `#abortion-and-gender-affirming-care`. Finding: neither government publishes a spending total for either service (hospital costs sit in the single hospital line, physician fees in the single OHIP line). The section shows OHIP coverage and conditions, a what-is-free table, CIHI's 2024 Ontario abortion count (44,728), OHIP fees for codes S752, S785 and A920, a labelled physician-fee-only illustration (about $5 million to $9 million), the federal Sexual and Reproductive Health Fund ($81 million nationally, 2021 to 2027), Schedule of Benefits Appendix D rules for gender-affirming surgery. No "your share" figure for either service. 9 new source copies (135 in total). A 2019 House of Commons committee testimony count of surgery approvals was dropped at the user's request (secondary source), all tags resolve.
 - Topics sidebar added (2026-12-16), modelled on the ProfitPad CRM sidebar (`/Users/riipen/Desktop/profitpad_crm/web/src/components/Sidebar.tsx`): dark rail on the left, Lucide icons, section heads, accent bar on the current page, collapses to icons (remembered in localStorage), drawer behind a "Topics" button below 900px. Not yet checked in a browser.
 - Usability pass (2026-12-16): an agent clicked and hovered through the whole site; fixes applied the same day. Reference previews no longer scroll the page (the frame loads without the #fragment and only the frame is scrolled), open above the tag when there is no room below, also open on keyboard focus (Escape closes), and are skipped on touch screens. Wide tables scroll inside a `.table-wrap` box (added by `refs.js`), `pre` text wraps, heading anchors show on keyboard focus. Every summary page now ends with previous / next links. The source list has a "Cited on" column and is sorted by publisher. Adjacent tags with the same number are labelled [2a][2b]. Year ranges use a hyphen (2025-26) everywhere on summary pages, and empty table cells show "n/a" instead of "-". Checked in the browser at desktop and phone widths; 1,930 internal links resolve.
 - Table headers are sticky (2026-12-16): each `thead` sticks to the top while scrolling through its table, and group rows (a body row that is one `th` across the table, marked `tr.group` by `refs.js`) stick just below it; when the next group row arrives, `push()` in `refs.js` slides the stuck one up and hides it (browsers keep a stuck table row in place until the table ends, and neither splitting into several `tbody` elements nor making the `tr` sticky changes that in Chrome). Tables that fit the column use the page's scroll; tables too wide get `.scrolls` and scroll in their own box (max 80% of the screen height), with the header sticking inside it. Tables wider than the text column grow into the free space beside it (`widen()` in `refs.js`): up to the width their content wants, capped at 70rem and at the window, centred on the column where there is room, never under the sidebar. Cells draw their own right and bottom borders (separate, not collapsed) so stuck header rows show no gaps. Reference previews widened from 32rem x 20rem to 48rem x 26rem (768 x 416 px), capped to the window.
@@ -84,6 +86,7 @@ Add codes here as sources are collected. Format: `<jurisdiction>-<publisher>`.
 | `on-moh` | Ontario Ministry of Health |
 | `to-city` | City of Toronto |
 | `to-tps` | Toronto Police Service |
+| `ca-cihi` | Canadian Institute for Health Information |
 
 ## Candidate sources (not yet verified or collected)
 
@@ -148,6 +151,8 @@ These are working assumptions to confirm on page 0 and state on every page that 
 - Budget 2025 foreword excerpt is also "All rights reserved". The Toronto Police Service page and the Auditor General of Ontario child and youth mental health PDF also carry copyright notices.
 - Emergency services: no current official Ontario statement of the 50% land ambulance cost share was found (marked unverified); provincial police and fire grants to Toronto specifically are not published; RCMP spending by province is not available.
 - Crisis response: who pays for the nurses on the police Mobile Crisis Intervention Teams, ConnexOntario and crisis line funding, 9-8-8 spending in Ontario, and a 10-year mental health series are not found.
+
+- Abortion and gender-affirming care: not found officially: how Ontario funds abortion clinics' facility costs, any count or spending for gender-affirming surgery, funding for hospital gender clinics, an Ontario share of the Sexual and Reproductive Health Fund. Hormone coverage criteria not checked (unverified). Left out on purpose: the 2017 Mifegymiso announcement, the 2025 Ontario Court of Appeal vaginoplasty decision, New Brunswick Canada Health Transfer deductions.
 
 ## Next steps
 
