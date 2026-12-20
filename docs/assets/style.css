@@ -91,28 +91,30 @@ tbody th, td.num { white-space: nowrap; }
   table.cards thead, table.cards tr.card-head { display: none; }
   table.cards tbody { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   table.cards tbody + tbody { margin-top: 0.75em; }
-  table.cards tr { display: block; padding: 0.8em 1em; border-bottom: 1px solid var(--line); }
-  table.cards tbody tr:last-child { border-bottom: 0; }
-  table.cards th, table.cards td {
-    display: grid; grid-template-columns: minmax(6.5em, 42%) 1fr; column-gap: 1em;
-    border: 0; padding: 0.15em 0; background: none; text-align: left; white-space: normal;
-    position: static; overflow-wrap: anywhere;
+  /* Each row is one grid: labels in the first column (as wide as the longest
+     label, at most half the card), values in the second, so every value in a
+     card starts at the same place. The cells themselves take no box
+     (display: contents): their label (::before) and value (.cell-v, added by
+     refs.js) are the grid items. */
+  table.cards tr {
+    display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr);
+    column-gap: 1em; row-gap: 0.3em; align-items: baseline;
+    padding: 0.8em 1em; border-bottom: 1px solid var(--line);
   }
-  /* Numbers are short: the label takes the free room and the figure sits at the
-     right edge, so figures line up down the card. */
-  table.cards td.num, table.cards th.num { grid-template-columns: minmax(0, 1fr) auto; }
-  table.cards .num { text-align: right; font-variant-numeric: tabular-nums; }
-  table.cards .num::before { text-align: left; }
-  table.cards [data-label]::before { content: attr(data-label); color: var(--muted); }
+  table.cards tbody tr:last-child { border-bottom: 0; }
+  table.cards th, table.cards td { display: contents; }
+  table.cards [data-label]::before { content: attr(data-label); color: var(--muted); text-align: left; font-weight: normal; }
+  table.cards .cell-v { min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; font-weight: normal; }
+  table.cards .num .cell-v { font-variant-numeric: tabular-nums; }
   table.cards [data-label=""]::before { content: none; }
-  table.cards [data-label=""] { display: block; }
+  table.cards [data-label=""] > .cell-v { grid-column: 1 / -1; }
   table.cards .empty { display: none; }
-  /* The first cell of a row is the card's title. */
-  table.cards tr > :first-child { display: block; font-weight: 600; font-size: 1.1rem; margin-bottom: 0.3em; }
+  /* The first cell of a row is the card's title, across both columns. */
   table.cards tr > :first-child::before { content: none; }
+  table.cards tr > :first-child > .cell-v { grid-column: 1 / -1; font-weight: 600; font-size: 1.1rem; margin-bottom: 0.2em; }
   /* Group rows (e.g. "Ontario") become a plain band between the cards. */
-  table.cards tr.group { padding: 0.5em 1em; background: var(--bg-soft); }
-  table.cards tr.group th { display: block; margin: 0; font-size: 1rem; transform: none; visibility: visible; }
+  table.cards tr.group { display: block; padding: 0.5em 1em; background: var(--bg-soft); }
+  table.cards tr.group th { display: block; position: static; margin: 0; padding: 0; border: 0; background: none; font-size: 1rem; transform: none; visibility: visible; }
 }
 
 /* Bar charts written in HTML (see pages/proportions.html): one row per item,

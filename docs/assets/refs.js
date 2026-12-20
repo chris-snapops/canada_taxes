@@ -163,6 +163,14 @@
     var rows = bodyRows.filter(function (tr) { return !tr.classList.contains('group'); });
     eachCell(rows, function (cell, c) {
       cell.setAttribute('data-label', (labels[c] || []).join(', '));
+      // Keep the cell's content in one box, so text plus a reference tag stays
+      // together in card view.
+      if (!(cell.children.length === 1 && cell.firstElementChild.classList.contains('cell-v') && cell.childNodes.length === 1)) {
+        var v = document.createElement('span');
+        v.className = 'cell-v';
+        while (cell.firstChild) v.appendChild(cell.firstChild);
+        cell.appendChild(v);
+      }
       if (!cell.textContent.trim() && !cell.querySelector('img, svg')) cell.classList.add('empty');
     });
     t.classList.add('cards');
