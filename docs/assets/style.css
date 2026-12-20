@@ -103,9 +103,10 @@ tbody th, td.num { white-space: nowrap; }
   }
   table.cards tbody tr:last-child { border-bottom: 0; }
   table.cards th, table.cards td { display: contents; }
-  table.cards [data-label]::before { content: attr(data-label); color: var(--muted); text-align: left; font-weight: normal; }
+  table.cards [data-label]::before { content: attr(data-label); color: var(--muted); text-align: left; font-weight: normal; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
   table.cards .cell-v { min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; font-weight: normal; }
-  table.cards .num .cell-v { font-variant-numeric: tabular-nums; }
+  /* Figures break only at spaces (e.g. "72,078 / 565,728"), never between digits. */
+  table.cards .num .cell-v { font-variant-numeric: tabular-nums; overflow-wrap: normal; }
   table.cards [data-label=""]::before { content: none; }
   table.cards [data-label=""] > .cell-v { grid-column: 1 / -1; }
   table.cards .empty { display: none; }
@@ -114,7 +115,7 @@ tbody th, td.num { white-space: nowrap; }
   table.cards tr > :first-child > .cell-v { grid-column: 1 / -1; font-weight: 600; font-size: 1.1rem; margin-bottom: 0.2em; }
   /* Group rows (e.g. "Ontario") become a plain band between the cards. */
   table.cards tr.group { display: block; padding: 0.5em 1em; background: var(--bg-soft); }
-  table.cards tr.group th { display: block; position: static; margin: 0; padding: 0; border: 0; background: none; font-size: 1rem; transform: none; visibility: visible; }
+  table.cards tr.group th { display: block; white-space: normal; position: static; margin: 0; padding: 0; border: 0; background: none; font-size: 1rem; transform: none; visibility: visible; }
 }
 
 /* Bar charts written in HTML (see pages/proportions.html): one row per item,
@@ -132,6 +133,9 @@ figure.barchart figcaption { font-size: 0.9rem; font-weight: 600; margin-bottom:
 /* --v is the bar's share (0 to 1) of the largest value; 3.5em is left for the value label. */
 .bar { display: block; width: calc((100% - 3.5em) * var(--v, 0)); height: 1.35em; min-width: 2px; background: var(--bar); border-radius: 0 4px 4px 0; flex: none; }
 .bar-value { font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* An estimate, not a published figure: hatched, with an outline. */
+.bar-row.estimate .bar { background: repeating-linear-gradient(135deg, var(--bar) 0 3px, transparent 3px 6px); outline: 1px solid var(--bar); outline-offset: -1px; min-width: 6px; }
+.bar-row.estimate .bar-value { font-style: italic; }
 .bar-none { font-size: 0.85rem; color: var(--muted); font-style: italic; border-left: 2px solid var(--line); padding-left: 0.5em; }
 @media (hover: hover) {
   .bar-row:hover .bar { filter: brightness(1.15); }

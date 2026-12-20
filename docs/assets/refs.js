@@ -426,7 +426,20 @@
     toggles.forEach(function (g) {
       g.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-view]');
-        if (b) choose(b.getAttribute('data-view'));
+        if (!b) return;
+        // Switching changes the height of the views above this switch too, so
+        // keep the clicked switch where it was on screen instead of letting
+        // the page jump.
+        var root = document.documentElement;
+        // The browser's own scroll anchoring would correct a second time.
+        root.style.overflowAnchor = 'none';
+        var before = g.getBoundingClientRect().top;
+        choose(b.getAttribute('data-view'));
+        // Tables measured while hidden need sizing again (widening, sticky rows).
+        window.dispatchEvent(new Event('resize'));
+        var shift = g.getBoundingClientRect().top - before;
+        if (shift) window.scrollBy(0, shift);
+        requestAnimationFrame(function () { root.style.overflowAnchor = ''; });
       });
     });
     var saved = null;
