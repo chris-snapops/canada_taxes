@@ -3,6 +3,7 @@
 // 2. Runs the topics sidebar: collapse to icons on wide screens (remembered),
 //    and the drawer on narrow screens.
 // 3. Tables: wide ones scroll inside their own box; header rows stay in view.
+//    On phones (640px and narrower) each row shows as a card instead.
 // 4. For reference tags (<a class="ref">), shows a preview of the local source
 //    copy, scrolled to the cited section, on mouse hover or keyboard focus
 //    (Escape closes it). It opens above the tag when there is no room below.
@@ -104,6 +105,68 @@
   // A table that fits stays in the page's own scroll, so its header sticks to
   // the window. One that is too wide scrolls in a box of at most 80% of the
   // screen height, and its header sticks to the top of that box.
+  // On phones (CARDS_MEDIA) each table row is shown as a card: the row's first
+  // cell is the card title, and every other cell is a "label  value" line, the
+  // label being that column's header. Here each cell gets its column header in
+  // data-label (headers spanning rows or columns are joined), empty cells get
+  // .empty so the card can skip them, and the table gets .cards. Tables with no
+  // header row (no thead, and a first row that is not all th) stay tables.
+  var CARDS_MEDIA = '(max-width: 640px)';
+  function cardsOn() {
+    return !!(window.matchMedia && window.matchMedia(CARDS_MEDIA).matches);
+  }
+  // Lays rows out as a grid, so rowspan and colspan land in the right columns.
+  // Calls fn(cell, firstColumn, columnCount) for each cell.
+  function eachCell(rows, fn) {
+    var taken = [];
+    for (var r = 0; r < rows.length; r++) {
+      var c = 0;
+      var cells = rows[r].children;
+      for (var i = 0; i < cells.length; i++) {
+        var cell = cells[i];
+        while (taken[r] && taken[r][c]) c++;
+        var span = Math.max(1, cell.colSpan || 1);
+        var down = Math.max(1, cell.rowSpan || 1);
+        for (var dr = 0; dr < down; dr++) {
+          taken[r + dr] = taken[r + dr] || [];
+          for (var dc = 0; dc < span; dc++) taken[r + dr][c + dc] = true;
+        }
+        fn(cell, c, span);
+        c += span;
+      }
+    }
+  }
+  function labelCells(t) {
+    var headRows = t.tHead ? Array.prototype.slice.call(t.tHead.rows) : [];
+    var bodyRows = [];
+    Array.prototype.forEach.call(t.tBodies, function (b) {
+      Array.prototype.forEach.call(b.rows, function (tr) { bodyRows.push(tr); });
+    });
+    if (!headRows.length && bodyRows.length) {
+      var first = bodyRows[0];
+      var allTh = first.children.length > 1 && Array.prototype.every.call(first.children, function (c) { return c.tagName === 'TH'; });
+      if (!allTh) return;
+      first.classList.add('card-head');
+      headRows = [bodyRows.shift()];
+    }
+    if (!headRows.length) return;
+    var labels = [];
+    eachCell(headRows, function (cell, c, span) {
+      var text = cell.textContent.replace(/\s+/g, ' ').trim();
+      if (!text) return;
+      for (var k = c; k < c + span; k++) {
+        labels[k] = labels[k] || [];
+        if (labels[k].indexOf(text) < 0) labels[k].push(text);
+      }
+    });
+    var rows = bodyRows.filter(function (tr) { return !tr.classList.contains('group'); });
+    eachCell(rows, function (cell, c) {
+      cell.setAttribute('data-label', (labels[c] || []).join(', '));
+      if (!cell.textContent.trim() && !cell.querySelector('img, svg')) cell.classList.add('empty');
+    });
+    t.classList.add('cards');
+  }
+
   function setupTables() {
     var wraps = [];
     document.querySelectorAll('table').forEach(function (t) {
@@ -120,6 +183,7 @@
           tr.classList.add('group');
         }
       });
+      labelCells(t);
       wraps.push(w);
     });
     // Let a table that wants more room than the text column grow into the free
@@ -155,6 +219,15 @@
     }
 
     function fit() {
+      if (cardsOn()) {
+        // Cards stack in the text column: no widening, no inner scroll box.
+        wraps.forEach(function (w) {
+          w.style.width = '';
+          w.style.marginLeft = '';
+          w.classList.remove('scrolls');
+        });
+        return;
+      }
       wraps.forEach(widen);
       wraps.forEach(function (w) {
         var t = w.firstElementChild;
@@ -170,8 +243,18 @@
     // group row would slide over it. Instead, as the next one arrives, move the
     // stuck one up by the same amount, and hide it once it is fully pushed out.
     function push() {
+      var cards = cardsOn();
       wraps.forEach(function (w) {
         var cells = w.querySelectorAll('tr.group > th');
+        if (cards) {
+          // Group rows do not stick in card view.
+          for (var j = 0; j < cells.length; j++) {
+            cells[j]._dy = 0;
+            cells[j].style.transform = '';
+            cells[j].style.visibility = '';
+          }
+          return;
+        }
         for (var i = 0; i < cells.length; i++) {
           var g = cells[i];
           var dy = 0;

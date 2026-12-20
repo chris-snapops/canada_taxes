@@ -81,6 +81,35 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tbody th, td.num { white-space: nowrap; }
 .nil { color: var(--muted); }
 
+/* Phones: each table row is a card (refs.js adds .cards and a data-label with
+   the column header to every cell). The first cell is the card title, the
+   others are "label  value" lines. Keep the width in step with CARDS_MEDIA in
+   refs.js. Without the script, tables stay tables. */
+@media (max-width: 640px) {
+  table.cards { display: block; border: 0; font-size: 1rem; }
+  table.cards caption { display: block; }
+  table.cards thead, table.cards tr.card-head { display: none; }
+  table.cards tbody { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.cards tbody + tbody { margin-top: 0.75em; }
+  table.cards tr { display: block; padding: 0.8em 1em; border-bottom: 1px solid var(--line); }
+  table.cards tbody tr:last-child { border-bottom: 0; }
+  table.cards th, table.cards td {
+    display: grid; grid-template-columns: minmax(6.5em, 42%) 1fr; column-gap: 1em;
+    border: 0; padding: 0.15em 0; background: none; text-align: left; white-space: normal;
+    position: static; overflow-wrap: anywhere;
+  }
+  table.cards [data-label]::before { content: attr(data-label); color: var(--muted); }
+  table.cards [data-label=""]::before { content: none; }
+  table.cards [data-label=""] { display: block; }
+  table.cards .empty { display: none; }
+  /* The first cell of a row is the card's title. */
+  table.cards tr > :first-child { display: block; font-weight: 600; font-size: 1.1rem; margin-bottom: 0.3em; }
+  table.cards tr > :first-child::before { content: none; }
+  /* Group rows (e.g. "Ontario") become a plain band between the cards. */
+  table.cards tr.group { padding: 0.5em 1em; background: var(--bg-soft); }
+  table.cards tr.group th { display: block; margin: 0; font-size: 1rem; transform: none; visibility: visible; }
+}
+
 /* Text copies of PDFs keep their line breaks but wrap to the column. */
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
 
