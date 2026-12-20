@@ -11,6 +11,7 @@ Status: all 14 pages written (tax bill, big picture, trends, federal spending, f
 - `docs/index.html`: table of contents. `docs/sources/index.html`: list of all sources.
 - `RESEARCH.md`: the research method, written so it can be reused for other topics.
 - `HANDOFF.md`: current status and next steps.
+- `lectures.md` and `lectures/`: how to give a spoken lecture on a topic (on a voice call), and the saved lecture scripts.
 
 ## Common commands
 

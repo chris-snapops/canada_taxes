@@ -1,3 +1,4 @@
 - Read `HANDOFF.md` before starting any task.
 - Read `RESEARCH.md` before doing any research or adding sources or pages.
+- Read `lectures.md` before giving a lecture (when the user asks to be lectured about a topic, usually on a voice call).
 - Do not run the preview or verify changes in the browser unless the user explicitly asks.
