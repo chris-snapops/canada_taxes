@@ -317,17 +317,35 @@ footer.source-meta dd { margin: 0; word-break: break-word; }
   }
   .sidebar-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(15, 18, 22, 0.45); }
   .sidebar-backdrop[hidden] { display: none; }
-  /* Floating menu button, shown by refs.js while scrolling up. */
-  .sidebar-fab {
-    position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30;
-    display: grid; place-items: center; width: 48px; height: 48px;
-    border: 0; border-radius: 50%; background: var(--sidebar-bg); color: var(--sidebar-text);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); cursor: pointer;
-    opacity: 0; transform: translateY(12px); pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
+  /* Header bar made by refs.js: menu button and page title. Shown at the top
+     of the page and while scrolling up, hidden while scrolling down. It
+     replaces the inline "Topics" button. */
+  html.has-topbar .sidebar-open { display: none; }
+  html.has-topbar { scroll-padding-top: 64px; }
+  html.has-topbar body { padding-top: calc(52px + 1.25rem); }
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; gap: 4px;
+    box-sizing: border-box; height: calc(52px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 12px 0 6px;
+    background: var(--sidebar-bg); color: var(--sidebar-text);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    transform: translateY(-110%); transition: transform 0.2s;
   }
-  .sidebar-fab.show { opacity: 1; transform: none; pointer-events: auto; }
-  html.sidebar-open .sidebar-fab { opacity: 0; pointer-events: none; }
+  .topbar.show { transform: none; }
+  .topbar-menu {
+    display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+    border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer;
+  }
+  .topbar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 1rem; }
 }
-@media (min-width: 900px) { .sidebar-fab { display: none; } }
-@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+@media (min-width: 900px) { .topbar { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sidebar, .topbar { transition: none; } }
+
+/* Total row at the top of a bar chart, set apart from the parts below it by a rule.
+   .bar-row is display: contents, so the rule goes on its two cells. */
+.bar-row.total .bar-label, .bar-row.total .bar-track { align-self: stretch; padding-bottom: 0.6em; border-bottom: 1px solid var(--line); margin-bottom: 0.2em; }
+.bar-row.total .bar-label { display: flex; flex-direction: column; justify-content: center; font-weight: 600; }
+.bar-row.total .bar-note { font-weight: normal; }
+@media (max-width: 640px) {
+  .bar-row.total .bar-label { padding-bottom: 0; border-bottom: 0; margin-bottom: 0; }
+}

@@ -87,27 +87,35 @@
     }
     if (openBtn) openBtn.addEventListener('click', function () { setOpen(true); });
 
-    // Phones: a round menu button floats in the bottom-left corner while the
-    // reader scrolls up, so the topics are reachable without going back to
-    // the top. It hides on the way down and once the inline button is in view.
+    // Phones: a header bar across the top holds the menu button and the page
+    // title. It shows at the top of the page, slides away while the reader
+    // scrolls down, and comes back as soon as they scroll up.
     if (openBtn) {
-      var fab = document.createElement('button');
-      fab.type = 'button';
-      fab.className = 'sidebar-fab';
-      fab.setAttribute('aria-label', 'Show topics');
-      fab.setAttribute('aria-controls', 'sidebar');
-      fab.tabIndex = -1;
+      var bar = document.createElement('header');
+      bar.className = 'topbar show';
+      var menu = document.createElement('button');
+      menu.type = 'button';
+      menu.className = 'topbar-menu';
+      menu.setAttribute('aria-label', 'Show topics');
+      menu.setAttribute('aria-controls', 'sidebar');
       var icon = openBtn.querySelector('svg');
-      if (icon) fab.appendChild(icon.cloneNode(true));
-      document.body.appendChild(fab);
-      fab.addEventListener('click', function () { setOpen(true); });
+      if (icon) menu.appendChild(icon.cloneNode(true));
+      var h1 = document.querySelector('h1');
+      var title = document.createElement('span');
+      title.className = 'topbar-title';
+      title.textContent = h1 ? h1.textContent.trim() : document.title;
+      bar.appendChild(menu);
+      bar.appendChild(title);
+      document.body.insertBefore(bar, document.body.firstChild);
+      root.classList.add('has-topbar');
+      menu.addEventListener('click', function () { setOpen(true); });
       var lastY = window.scrollY;
       window.addEventListener('scroll', function () {
         var y = window.scrollY;
         var dy = y - lastY;
+        if (y <= bar.offsetHeight) { bar.classList.add('show'); lastY = y; return; }
         if (Math.abs(dy) < 6) return;
-        var pastTop = openBtn.getBoundingClientRect().bottom < 0;
-        fab.classList.toggle('show', dy < 0 && pastTop);
+        bar.classList.toggle('show', dy < 0);
         lastY = y;
       }, { passive: true });
     }
