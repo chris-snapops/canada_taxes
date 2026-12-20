@@ -121,8 +121,8 @@ tbody th, td.num { white-space: nowrap; }
 /* Bar charts written in HTML (see pages/proportions.html): one row per item,
    a label, then a bar whose width is its share of the chart's largest value.
    A .missing row has no bar, only a note. The bar colour is --bar. */
-:root { --bar: #2f5d8a; }
-@media (prefers-color-scheme: dark) { :root { --bar: #8fb3dd; } }
+:root { --bar: #2f5d8a; --bar-fed: #c2620f; }
+@media (prefers-color-scheme: dark) { :root { --bar: #8fb3dd; --bar-fed: #e8913f; } }
 figure.barchart { margin: 1em 0; }
 figure.barchart figcaption { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.6em; }
 .bars { display: grid; grid-template-columns: minmax(8rem, 34%) 1fr; row-gap: 0.55em; column-gap: 0.9em; align-items: center; }
@@ -133,12 +133,22 @@ figure.barchart figcaption { font-size: 0.9rem; font-weight: 600; margin-bottom:
 /* --v is the bar's share (0 to 1) of the largest value; 3.5em is left for the value label. */
 .bar { display: block; width: calc((100% - 3.5em) * var(--v, 0)); height: 1.35em; min-width: 2px; background: var(--bar); border-radius: 0 4px 4px 0; flex: none; }
 .bar-value { font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Two-part bar: Ontario's own money (--bar) then federal transfers (--bar-fed).
+   Each .seg's --s is its share of the bar; a 2px gap separates the parts. */
+.bar-stack { display: flex; gap: 2px; width: calc((100% - 3.5em) * var(--v, 0)); height: 1.35em; min-width: 2px; flex: none; }
+.bar-stack .seg { flex: var(--s) 1 0; min-width: 2px; background: var(--bar); }
+.bar-stack .seg:last-child { border-radius: 0 4px 4px 0; }
+.bar-stack .seg.fed { background: var(--bar-fed); }
+.bar-note { display: block; color: var(--muted); font-size: 0.85em; }
+.bar-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; margin: 0 0 0.7em; font-size: 0.85rem; }
+.bar-legend .swatch { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.4em; vertical-align: -0.1em; border-radius: 2px; background: var(--bar); }
+.bar-legend .swatch.fed { background: var(--bar-fed); }
 /* An estimate, not a published figure: hatched, with an outline. */
 .bar-row.estimate .bar { background: repeating-linear-gradient(135deg, var(--bar) 0 3px, transparent 3px 6px); outline: 1px solid var(--bar); outline-offset: -1px; min-width: 6px; }
 .bar-row.estimate .bar-value { font-style: italic; }
 .bar-none { font-size: 0.85rem; color: var(--muted); font-style: italic; border-left: 2px solid var(--line); padding-left: 0.5em; }
 @media (hover: hover) {
-  .bar-row:hover .bar { filter: brightness(1.15); }
+  .bar-row:hover .bar, .bar-row:hover .bar-stack { filter: brightness(1.15); }
   .bar-row:hover .bar-label, .bar-row:hover .bar-value { font-weight: 600; }
 }
 @media (max-width: 640px) {
