@@ -11,6 +11,7 @@
 // 5. On the live site (taxes.snappeas.ca), drops ".html" from internal links,
 //    since GitHub Pages serves pages without it. Local copies keep ".html".
 // 6. Links to other sites always open in a new tab.
+// 7. Chart or table switches (.view-toggle) show one view at a time.
 (function () {
   'use strict';
 
@@ -398,11 +399,40 @@
     window.addEventListener('resize', function () { hide(true); });
   }
 
+  // Chart or table switch: buttons with data-view="chart" or "table" inside a
+  // .view-toggle show the matching [data-view-pane] blocks on the page and hide
+  // the others. The choice is remembered for the session.
+  function setupViewToggles() {
+    var toggles = document.querySelectorAll('.view-toggle');
+    if (!toggles.length) return;
+    var key = 'view:' + location.pathname;
+    function choose(view) {
+      document.querySelectorAll('[data-view-pane]').forEach(function (p) {
+        p.hidden = p.getAttribute('data-view-pane') !== view;
+      });
+      document.querySelectorAll('.view-toggle button[data-view]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-view') === view ? 'true' : 'false');
+      });
+      try { sessionStorage.setItem(key, view); } catch (e) {}
+    }
+    toggles.forEach(function (g) {
+      g.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-view]');
+        if (b) choose(b.getAttribute('data-view'));
+      });
+    });
+    var saved = null;
+    try { saved = sessionStorage.getItem(key); } catch (e) {}
+    var first = document.querySelector('.view-toggle button[data-view]');
+    choose(saved || (first && first.getAttribute('data-view')));
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     cleanLinks();
     externalLinksInNewTab();
     addHeadingAnchors();
     setupSidebar();
+    setupViewToggles();
     setupTables();
     setupRefPreviews();
   });
