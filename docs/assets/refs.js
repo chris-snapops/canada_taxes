@@ -86,6 +86,31 @@
       else if (!open && openBtn && sidebar.contains(document.activeElement)) openBtn.focus();
     }
     if (openBtn) openBtn.addEventListener('click', function () { setOpen(true); });
+
+    // Phones: a round menu button floats in the bottom-left corner while the
+    // reader scrolls up, so the topics are reachable without going back to
+    // the top. It hides on the way down and once the inline button is in view.
+    if (openBtn) {
+      var fab = document.createElement('button');
+      fab.type = 'button';
+      fab.className = 'sidebar-fab';
+      fab.setAttribute('aria-label', 'Show topics');
+      fab.setAttribute('aria-controls', 'sidebar');
+      fab.tabIndex = -1;
+      var icon = openBtn.querySelector('svg');
+      if (icon) fab.appendChild(icon.cloneNode(true));
+      document.body.appendChild(fab);
+      fab.addEventListener('click', function () { setOpen(true); });
+      var lastY = window.scrollY;
+      window.addEventListener('scroll', function () {
+        var y = window.scrollY;
+        var dy = y - lastY;
+        if (Math.abs(dy) < 6) return;
+        var pastTop = openBtn.getBoundingClientRect().bottom < 0;
+        fab.classList.toggle('show', dy < 0 && pastTop);
+        lastY = y;
+      }, { passive: true });
+    }
     if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
     if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
     document.addEventListener('keydown', function (e) {

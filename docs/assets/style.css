@@ -307,5 +307,17 @@ footer.source-meta dd { margin: 0; word-break: break-word; }
   }
   .sidebar-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(15, 18, 22, 0.45); }
   .sidebar-backdrop[hidden] { display: none; }
+  /* Floating menu button, shown by refs.js while scrolling up. */
+  .sidebar-fab {
+    position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30;
+    display: grid; place-items: center; width: 48px; height: 48px;
+    border: 0; border-radius: 50%; background: var(--sidebar-bg); color: var(--sidebar-text);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); cursor: pointer;
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .sidebar-fab.show { opacity: 1; transform: none; pointer-events: auto; }
+  html.sidebar-open .sidebar-fab { opacity: 0; pointer-events: none; }
 }
+@media (min-width: 900px) { .sidebar-fab { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
